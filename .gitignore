@@ -1,0 +1,15 @@
+# Credentials & local GAS binding
+.clasp.json
+.clasprc.json
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Dependencies & Build outputs
+node_modules/
+.vercel/
+*.log
