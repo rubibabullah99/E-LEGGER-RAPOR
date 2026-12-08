@@ -23,7 +23,8 @@ const FIXED_TABS = {
   IDENTITAS: 'Identitas_Sekolah',
   SISWA: 'Data_Siswa',
   MASTER_TP: 'Master_TP',
-  NON_AKADEMIK: 'Kokurikuler_Catatan',
+  KOKUR_8D: 'Kokurikuler_8Dimensi',
+  NON_AKADEMIK: 'Ekskul_Absen_Catatan',
   LEGER: 'Leger_Nilai'
 };
 
@@ -350,8 +351,23 @@ function syncReadableSheets_(ss, appObj) {
     }
   });
 
-  // 5. Tab Kokurikuler_Catatan
-  const nonAkadHeaders = ['No', 'Nama Lengkap', 'Predikat Pramuka', 'Sakit', 'Izin', 'Tanpa Keterangan', 'Deskripsi Kokurikuler', 'Catatan Wali Kelas'];
+  // 5A. Tab Kokurikuler_8Dimensi (7 KAIH, Lintas Disiplin, Cara Lain - NSD.25.10.B)
+  const dimKeys = ['keimanan', 'kewargaan', 'penalaran', 'kreativitas', 'kolaborasi', 'kemandirian', 'kesehatan', 'komunikasi'];
+  const kokur8Headers = ['No', 'Nama Lengkap', '7KAIH_D1', '7KAIH_D2', '7KAIH_D3', '7KAIH_D4', '7KAIH_D5', '7KAIH_D6', '7KAIH_D7', '7KAIH_D8', 'Lintas_D1..D8', 'CaraLain_D1..D8'];
+  const kokur8Rows = students.map(function(st, i) {
+    const ks = st.kokurikulerScores || {};
+    const k7 = ks.kaih7 || {};
+    const lt = ks.lintas || {};
+    const cl = ks.caraLain || {};
+    const k7Vals = dimKeys.map(function(k) { return (k7[k] !== null && k7[k] !== undefined) ? k7[k] : ''; });
+    const ltStr = dimKeys.map(function(k) { return (lt[k] !== null && lt[k] !== undefined) ? lt[k] : '-'; }).join('/');
+    const clStr = dimKeys.map(function(k) { return (cl[k] !== null && cl[k] !== undefined) ? cl[k] : '-'; }).join('/');
+    return [st.no || (i + 1), st.nama || ''].concat(k7Vals).concat([ltStr, clStr]);
+  });
+  writeStructuredTable_(ss, FIXED_TABS.KOKUR_8D, kokur8Headers, kokur8Rows, [11, 12]);
+
+  // 5B. Tab Ekskul_Absen_Catatan
+  const nonAkadHeaders = ['No', 'Nama Lengkap', 'Predikat Pramuka', 'Sakit', 'Izin', 'Tanpa Keterangan', 'Deskripsi Kokurikuler', 'Catatan Wali Kelas', 'Keputusan Sem 2'];
   const nonAkadRows = students.map(function(st, i) {
     const pred = (Array.isArray(st.ekskul) && st.ekskul[0] && st.ekskul[0].keterangan) ? st.ekskul[0].keterangan : '-';
     return [
@@ -362,7 +378,8 @@ function syncReadableSheets_(ss, appObj) {
       Number(st.izin) || 0,
       Number(st.alfa) || 0,
       st.kokurikuler || '',
-      st.catatan || ''
+      st.catatan || '',
+      st.keputusanNaik || 'Naik ke kelas II'
     ];
   });
   writeStructuredTable_(ss, FIXED_TABS.NON_AKADEMIK, nonAkadHeaders, nonAkadRows, [3]);
